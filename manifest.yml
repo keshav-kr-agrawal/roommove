@@ -1,0 +1,53 @@
+modules:
+  jira:issuePanel:
+    - key: roommove-hello-world-issue-panel
+      resource: main
+      resolver:
+        function: resolver
+      render: native
+      title: RoomMove
+      icon: https://developer.atlassian.com/platform/forge/images/icons/issue-panel-icon.svg
+  rovo:agent:
+    - key: roommove-agent
+      name: RoomMove Checker
+      description: Checks which access arrangements still have valid evidence after a session room or time move.
+      prompt: >
+        You are RoomMove Checker, an assistant for event-operations and access coordinators.
+        Always call the check-room-move action for the current Jira issue or the issueKey the user provides.
+        Report overallStatus, summary counts, and which roles (venue, AV, access) need follow-up.
+        Never claim a move is "safe to move" or approved.
+        For every non-covered arrangement, include the exact recheckMessage so the coordinator can copy and send it.
+      conversationStarters:
+        - Check RoomMove status for this issue
+        - Which roles need to recheck this room move?
+      actions:
+        - check-room-move
+  action:
+    - key: check-room-move
+      name: Check RoomMove status
+      function: checkRoomMoveFn
+      actionVerb: GET
+      description: Check accessibility evidence for a proposed room move on a Jira issue.
+      inputs:
+        issueKey:
+          title: Issue Key
+          type: string
+          description: Jira issue key (for example ROOM-1) to check RoomMove evidence for.
+          required: false
+  function:
+    - key: resolver
+      handler: index.handler
+    - key: checkRoomMoveFn
+      handler: index.checkRoomMove
+resources:
+  - key: main
+    path: src/frontend/index.jsx
+app:
+  runtime:
+    name: nodejs26.x
+    memoryMB: 256
+    architecture: arm64
+  id: ari:cloud:ecosystem::app/12bd16be-cb54-407a-b3a6-ac2c8fe6e384
+permissions:
+  scopes:
+    - storage:app
